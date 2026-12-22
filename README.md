@@ -1,102 +1,92 @@
-# LangChain Smart Chatbot — RunnableBranch & RunnableParallel
+# LangChain Smart Chatbot
 
-A small lt **Streamlit chatbot** demonstrating LangChain LCEL routing, parallel execution and **Pydantic Structured Output**. 
+**A simple AI chatbot built with LangChain, Groq, Pydantic, and Streamlit.**
 
-## Overview
+## About the project
 
-The chatbot accepts a user question. A Groq-hosted language model first classifies the question as **programming**, **mathematics** or **general**. `RunnableBranch` chooses the correct prompt and model chain. `RunnableParallel` then runs two independent tasks using the same input: generating a **main answer** and generating a **summary plus follow-up question**. The main answer and parallel summary are returned by the LLM as **Pydantic models**. The app builds and validates the full `ChatResponse` model and displays its fields and JSON in Streamlit.
+I built this project to practise how different LangChain components work together in a real chatbot. The chatbot can answer questions about programming, mathematics, and general topics. It first identifies the type of question, then selects a suitable prompt to generate a response.
 
-It is a **general-purpose chatbot, not a document-retrieval (RAG) chatbot**. No PDF upload or vector database is necessary for this PRS.
+I also wanted the chatbot to do more than give a single answer. It creates a short summary and suggests a follow-up question, while keeping the results in a structured format that can be checked and displayed clearly.
 
-## Features
+## Main features
 
-- **PromptTemplate**: dynamic `{question}`, `{history}`, `{category}` input variables in `prompts.py`.
-- **Pydantic Structured Output**: `model.with_structured_output(...)` generates `RouteDecision`, `AnswerPart`, and `SummaryPart` objects; `ChatResponse.model_validate(...)` validates the complete user-facing response. Final JSON is displayed in Streamlit.
-- **RunnableBranch**: programming, mathematics and general prompt pipelines, selected by category.
-- **RunnableParallel**: concurrent main answer and summary/follow-up chains.
-- **Streamlit**: chat input, chat history, AI responses, optional clear-chat button, and inspectable structured JSON.
-- **Security**: Groq API key in local `.env`, excluded via `.gitignore`.
+- **Question routing:** Uses `RunnableBranch` to choose between programming, mathematics, and general assistant prompts.
+- **Parallel processing:** Uses `RunnableParallel` to generate the main answer alongside a short summary and follow-up question.
+- **Structured responses:** Uses Pydantic models to validate the route decision, generated output, and final response.
+- **Interactive chat:** Uses Streamlit for a simple chat interface, session-based conversation history, and a clear-chat option.
+- **Transparent output:** Shows the selected category, answer, summary, follow-up, and validated JSON response.
+- **Secure configuration:** Loads the Groq API key from a local `.env` file.
 
-## Workflow
+## Technologies used
 
-```text
-User question
-    |
-    v
-PromptTemplate -> Groq + Pydantic RouteDecision
-    |
-    v
-RunnableParallel ----------------------------+
-    |                                        |
-    v                                        v
-RunnableBranch                         Summary PromptTemplate
-    |                                        |
-    +-- programming PromptTemplate           v
-    +-- mathematics PromptTemplate      Groq + Pydantic SummaryPart
-    +-- general PromptTemplate               |
-    |                                        |
-    v                                        |
-Groq + Pydantic AnswerPart                   |
-    |                                        |
-    +-------------------+--------------------+
-                        |
-                        v
-           Pydantic ChatResponse validation
-                        |
-                        v
-              Streamlit chat and JSON
-```
+Python · LangChain · Groq · Pydantic · Streamlit · Pytest
 
-The `RunnableParallel` graph is parallel **after routing**. The `RunnableBranch` belongs to the answer arm. This is equivalent in purpose to the PRS example and makes both components observable.
+## How it works
 
-## Structure
+1. A user asks a question in the Streamlit chat interface.
+2. A language model classifies it as `programming`, `mathematics`, or `general`.
+3. `RunnableBranch` chooses the matching prompt and answer chain.
+4. `RunnableParallel` runs the main answer chain and an independent summary/follow-up chain.
+5. Pydantic validates the combined response, which Streamlit displays along with its JSON structure.
+
+**Note:** Because the two chains run in parallel, the summary describes the user's question or topic rather than summarizing the already-generated answer.
+
+## Project structure
 
 ```text
-LangChain_PRS_Complete_Project/
-├── app.py                # Streamlit UI and structured response display
-├── chatbot.py            # Router, RunnableBranch, RunnableParallel, final validation
-├── prompts.py            # LangChain PromptTemplate definitions
-├── schemas.py            # Pydantic BaseModel response schemas
-├── requirements.txt      # Python dependencies
-├── .env.example          # Placeholder (safe to commit)
-├── .gitignore            # Protects secrets
+LangChain-Smart-Chatbot/
+├── app.py              # Streamlit chat interface
+├── chatbot.py          # Routing, parallel chains, response validation
+├── prompts.py          # PromptTemplate definitions
+├── schemas.py          # Pydantic response models
+├── requirements.txt    # Project dependencies
+├── .env.example        # Example API-key configuration
+├── .gitignore
 ├── README.md
-└── tests/
-    ├── test_schemas.py
-    └── test_runnables.py
+└── tests/              # Automated tests
 ```
 
-## Installation and run
+## Getting started
 
-Python 3.11+ is recommended, using a supported version of the listed dependencies. Run these commands **from the extracted project directory**:
+Use a compatible Python version and run these commands from the project folder:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate     # macOS/Linux
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Open `.env` and set your own working Groq key as `GROQ_API_KEY="..."`. Never share or commit this file. You may adjust the Groq model in the sidebar; the chosen model must support structured tool/function calling.
+Open `.env` and add your own `GROQ_API_KEY`. Never commit this file or share your API key. The selected Groq model needs to support structured output.
+
+Start the chatbot:
 
 ```bash
 python -m streamlit run app.py
 ```
 
-Open the local Streamlit address shown in Terminal, usually `http://localhost:8501`.
+Open the local address displayed in the terminal (usually `http://localhost:8501`).
 
-### Try these prompts
+## Example questions
 
-- Programming: `Write Python code to find the largest number in a list.`
-- Mathematics: `Explain how to solve 2x + 5 = 13.`
-- General: `What is a good way to plan my study schedule?`
+- **Programming:** Write a Python function to check if a number is prime.
+- **Mathematics:** Solve 3x + 7 = 22 step by step.
+- **General:** What are the benefits of learning artificial intelligence?
 
-Open **View Pydantic Structured Output (JSON)** under each assistant response to inspect `category`, `answer`, `summary`, `follow_up`, and `route_reason`.
+You can expand **View Pydantic Structured Output (JSON)** below a response to inspect the validated fields.
 
-## Offline tests
+## Testing
+
+Run the automated tests with:
 
 ```bash
 python -m pytest -q
 ```
 
+During local development, all **5 automated tests passed**. I also tested the programming, mathematics, and general routes in the Streamlit app. These tests do not guarantee that every future response will be correct.
 
+## What I learned
+
+This project helped me understand how to build a chatbot using separate, reusable LangChain components. I gained practical experience in routing questions, running independent tasks in parallel, validating LLM outputs, and presenting the results in a web interface.
+
+*This is a general-purpose chatbot, not a document-retrieval (RAG) application.*
