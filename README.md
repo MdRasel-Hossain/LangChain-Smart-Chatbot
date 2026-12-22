@@ -1,6 +1,6 @@
 # LangChain Smart Chatbot — RunnableBranch & RunnableParallel
 
-A small student-built **Streamlit chatbot** demonstrating LangChain LCEL routing, parallel execution and **Pydantic Structured Output**. The project follows the provided Project Requirements Specification (PRS) v1.0.
+A small lt **Streamlit chatbot** demonstrating LangChain LCEL routing, parallel execution and **Pydantic Structured Output**. 
 
 ## Overview
 
@@ -99,27 +99,4 @@ Open **View Pydantic Structured Output (JSON)** under each assistant response to
 python -m pytest -q
 ```
 
-Unit tests cover Pydantic validation and LangChain branching/parallel primitives. They do not call the remote LLM; integration requires a valid API key and connectivity.
 
-## PRS rubric mapping (100 marks)
-
-| Requirement | Marks | Code |
-| --- | ---: | --- |
-| FR-2 `PromptTemplate` | 10 | `prompts.py`, imported by `chatbot.py` |
-| FR-3 Pydantic Structured Output | 20 | `schemas.py`, `with_structured_output`, `ChatResponse.model_validate`, `st.json` |
-| FR-4 RunnableBranch | 25 | `create_branch()` in `chatbot.py` |
-| FR-5 RunnableParallel | 25 | `create_parallel()` in `chatbot.py` |
-| FR-6 Streamlit chat/history | 10 | `app.py` |
-| Code quality, structure and docs | 10 | modules, README, tests, `.gitignore` |
-
-## Submission
-
-Submit **only the GitHub repository URL** as required by the PRS. The GitHub repository must contain source code, `README.md`, `requirements.txt`, and `.env.example`. The ZIP package is for local setup, **not** for assignment submission. Never upload `.env`, actual API keys, or sensitive files.
-
-## Notes
-
-- The LLM route decision can vary for ambiguous requests. `temperature=0` improves consistency but does not guarantee identical outputs.
-- A summary runs concurrently with the answer, so it summarizes the **question/topic**, not the generated answer itself.
-- The user-visible session shows conversation history; the last 8 messages are also summarized as plain text in each answer prompt. This is not persistent memory.
-- Groq model support and API access can change. If structured output fails, check whether your chosen model supports `function_calling`.
-- Do not claim real API integration tests passed unless you ran them yourself.
